@@ -70,12 +70,31 @@ navbar = dbc.NavbarSimple(
     color=_NAVBAR_COLOR_DARK,
 )
 
+app.index_string = '''<!DOCTYPE html>
+<html lang="en">
+    <head>
+        {%metas%}
+        {%title%}
+        {%favicon%}
+        {%css%}
+    </head>
+    <body>
+        <a href="#main-content" class="skip-link">Skip to main content</a>
+        {%app_entry%}
+        <footer>
+            {%config%}
+            {%scripts%}
+            {%renderer%}
+        </footer>
+    </body>
+</html>'''
+
 app.layout = html.Div([
     html.Link(id='theme-stylesheet', rel='stylesheet', href=DARK_THEME_URL),
     dcc.Store(id='theme-store', storage_type='local', data='dark'),
     html.Div(id='theme-dummy', style={'display': 'none'}),
     navbar,
-    dash.page_container,
+    html.Main(dash.page_container, id='main-content'),
 ])
 
 

@@ -34,7 +34,7 @@ def build_evaluation_alert(effective_pressure: float, pressure_resistance: float
         ))
     children.append(html.Div([
         html.Span('✔' if is_acceptable else '✖', className='verdict-icon me-2'),
-        html.H5(f"Corrosion is {status}.", className='mb-0'),
+        html.H2(f"Corrosion is {status}.", className='mb-0'),
     ], className='verdict-headline d-flex align-items-center justify-content-center'))
     children.append(html.P(f"Effective Pressure {format_pressure(effective_pressure, unit)} "
                            f"{comparison} "

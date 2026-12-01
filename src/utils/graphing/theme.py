@@ -26,8 +26,8 @@ _LIGHT = dict(
     font_color='#0f172a',
     gridcolor='#e2e8f0',
     axis_color='#475569',
-    limit_curve_color='#0ea5e9',
-    marker_pass_color='#0ea5e9',
+    limit_curve_color='#0369a1',
+    marker_pass_color='#0369a1',
     marker_fail_color='#dc2626',
     defect_text_color='#991b1b',
 )

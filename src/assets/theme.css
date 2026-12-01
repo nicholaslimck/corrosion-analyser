@@ -468,7 +468,7 @@ a:not(.nav-link):not(.navbar-brand):not(.btn):not(.modebar-btn):hover {
   box-shadow: none;
 }
 
-a:focus-visible:not(.nav-link),
+a:focus-visible,
 .btn:focus-visible,
 .form-control:focus-visible,
 .form-select:focus-visible {
@@ -500,8 +500,25 @@ h1, h2, h3, h4, h5, h6 {
   color: var(--text-primary) !important;
 }
 
+h1 { font-size: 1.75rem; }
+h5 { font-size: 2rem; font-weight: 600; }
+
 p, span, div {
   color: inherit;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 10000;
+  padding: 8px 12px;
+  background: var(--accent);
+  color: #fff;
+}
+.skip-link:focus {
+  left: 8px;
+  top: 8px;
 }
 
 /* ── Home page hero ── */

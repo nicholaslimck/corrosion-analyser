@@ -796,7 +796,7 @@ def close_error_modal(n_clicks):
 
 
 @callback(
-    Output("input_sidebar", "is_open"),
+    Output("input_sidebar", "is_open", allow_duplicate=True),
     Input("input_sidebar_toggle", "n_clicks"),
     State("input_sidebar", "is_open"),
     prevent_initial_call=True,
@@ -826,4 +826,22 @@ dash.get_app().clientside_callback(
     """,
     Output('sidebar-a11y-dummy', 'children'),
     Input('input_sidebar', 'is_open'),
+)
+
+
+# On a phone the drawer covers the whole viewport on load. Close it there so the
+# first screen is the assessment, not the input form; the toggle reopens it.
+dash.get_app().clientside_callback(
+    """
+    function() {
+        if (window.innerWidth < 768) {
+            return false;
+        }
+        return window.dash_clientside.no_update;
+    }
+    """,
+    Output('input_sidebar', 'is_open'),
+    Input('theme-store', 'modified_timestamp'),
+    prevent_initial_call=False,
+    allow_duplicate=True,
 )
