@@ -7,7 +7,8 @@ from src.utils.report import STANDARD
 
 def build_evaluation_alert(effective_pressure: float, pressure_resistance: float,
                            unit: str = 'bar', *, safety_class: str | None = None,
-                           design_factor: float | None = None) -> dbc.Alert:
+                           design_factor: float | None = None,
+                           sample_data: bool = False) -> dbc.Alert:
     """The verdict as a decision object, not a sentence.
 
     Carries the utilisation against capacity, the margin in the selected unit,
@@ -25,16 +26,20 @@ def build_evaluation_alert(effective_pressure: float, pressure_resistance: float
     def meta(text: str) -> html.P:
         return html.P(text, className='verdict-meta mb-1')
 
-    children = [
-        html.Div([
-            html.Span('✔' if is_acceptable else '✖', className='verdict-icon me-2'),
-            html.H5(f"Corrosion is {status}.", className='mb-0'),
-        ], className='verdict-headline d-flex align-items-center justify-content-center'),
-        html.P(f"Effective Pressure {format_pressure(effective_pressure, unit)} "
-               f"{comparison} "
-               f"Pressure Resistance {format_pressure(pressure_resistance, unit)}.",
-               className="mb-2 mt-2"),
-    ]
+    children = []
+    if sample_data:
+        children.append(html.P(
+            'Sample data — 812.8 × 19.1 mm · press Analyse to assess your own pipe.',
+            className='verdict-sample small text-muted mb-2',
+        ))
+    children.append(html.Div([
+        html.Span('✔' if is_acceptable else '✖', className='verdict-icon me-2'),
+        html.H5(f"Corrosion is {status}.", className='mb-0'),
+    ], className='verdict-headline d-flex align-items-center justify-content-center'))
+    children.append(html.P(f"Effective Pressure {format_pressure(effective_pressure, unit)} "
+                           f"{comparison} "
+                           f"Pressure Resistance {format_pressure(pressure_resistance, unit)}.",
+                           className="mb-2 mt-2"))
 
     if utilisation is not None:
         # A fill-to-100% bar reads "nearly finished" in every progress bar ever
