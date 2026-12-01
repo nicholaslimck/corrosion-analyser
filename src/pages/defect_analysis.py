@@ -406,8 +406,7 @@ def calculate_pipe_characteristics(
             pressure_unit,
             safety_class=pipe.factors.safety_class,
             design_factor=pipe.factors.gamma_m,
-            sample_data=(outer_diameter == 812.8 and wall_thickness == 19.1
-                        and design_pressure == 150),
+            sample_data=(outer_diameter == 812.8 and wall_thickness == 19.1 and design_pressure == 150),
         )
         report = build_report(pipe)
         logger.info(f"Single-Defect Scenario loaded | Processing time: {time.time() - start_time:.2f}s")
