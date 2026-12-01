@@ -1,4 +1,59 @@
-/* ── Color custom properties ── */
+/* ── Beat Bootswatch's cascade ──
+   html.Link(#theme-stylesheet) is injected in the body and loads AFTER the
+   assets stylesheet, so Bootswatch's own component rules (which reference
+   --bs-* and are themselves !important) win over anything theme.css sets on
+   :root. Declaring these overrides with !important on the same variables
+   makes Bootswatch's own rules consume the themed values instead of fighting
+   them: .text-muted, .table, .accordion-button, .card and the navbar all
+   follow the token layer again. */
+:root {
+  --bs-body-color: var(--text-primary) !important;
+  --bs-body-bg: var(--bg-base) !important;
+  --bs-secondary-color: var(--text-muted) !important;
+  --bs-secondary-bg: var(--bg-surface) !important;
+  --bs-tertiary-color: var(--text-secondary) !important;
+  --bs-tertiary-bg: var(--bg-surface) !important;
+  --bs-emphasis-color: var(--text-strong) !important;
+  --bs-border-color: var(--border) !important;
+  --bs-table-color: var(--text-primary) !important;
+  --bs-table-bg: transparent !important;
+  --bs-table-striped-bg: var(--bg-surface) !important;
+  --bs-card-color: var(--text-primary) !important;
+  --bs-card-bg: var(--bg-surface) !important;
+  --bs-accordion-btn-color: var(--text-secondary) !important;
+  --bs-accordion-active-color: var(--accent) !important;
+  --bs-accordion-bg: var(--bg-surface) !important;
+  --bs-accordion-border-color: var(--border) !important;
+  --bs-link-color: var(--accent) !important;
+  --bs-link-hover-color: var(--accent) !important;
+  --bs-nav-link-color: var(--text-secondary) !important;
+  --bs-navbar-color: var(--text-primary) !important;
+}
+
+[data-theme="light"] {
+  --bs-body-color: var(--text-primary) !important;
+  --bs-body-bg: var(--bg-base) !important;
+  --bs-secondary-color: var(--text-muted) !important;
+  --bs-secondary-bg: var(--bg-surface) !important;
+  --bs-tertiary-color: var(--text-secondary) !important;
+  --bs-tertiary-bg: var(--bg-surface) !important;
+  --bs-emphasis-color: var(--text-strong) !important;
+  --bs-border-color: var(--border) !important;
+  --bs-table-color: var(--text-primary) !important;
+  --bs-table-bg: transparent !important;
+  --bs-table-striped-bg: var(--bg-surface) !important;
+  --bs-card-color: var(--text-primary) !important;
+  --bs-card-bg: var(--bg-surface) !important;
+  --bs-accordion-btn-color: var(--text-secondary) !important;
+  --bs-accordion-active-color: var(--accent) !important;
+  --bs-accordion-bg: var(--bg-surface) !important;
+  --bs-accordion-border-color: var(--border) !important;
+  --bs-link-color: var(--accent) !important;
+  --bs-link-hover-color: var(--accent) !important;
+  --bs-nav-link-color: var(--text-secondary) !important;
+  --bs-navbar-color: var(--text-primary) !important;
+}
+
 :root {
   --bg-base: #0f172a;
   --bg-surface: #1e293b;
@@ -189,7 +244,7 @@ a:not(.nav-link):not(.navbar-brand):not(.btn):not(.modebar-btn):hover {
 .accordion-button {
   background-color: var(--bg-surface) !important;
   color: var(--text-secondary) !important;
-  font-size: 0.75rem;
+  font-size: 0.75rem !important;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -413,7 +468,7 @@ a:not(.nav-link):not(.navbar-brand):not(.btn):not(.modebar-btn):hover {
   box-shadow: none;
 }
 
-a:focus-visible:not(.nav-link),
+a:focus-visible,
 .btn:focus-visible,
 .form-control:focus-visible,
 .form-select:focus-visible {
@@ -437,7 +492,7 @@ a:focus-visible:not(.nav-link),
 }
 
 /* ── Text utilities ── */
-.text-muted {
+body .text-muted {
   color: var(--text-muted) !important;
 }
 
@@ -445,8 +500,25 @@ h1, h2, h3, h4, h5, h6 {
   color: var(--text-primary) !important;
 }
 
+h1 { font-size: 1.75rem; }
+h5 { font-size: 2rem; font-weight: 600; }
+
 p, span, div {
   color: inherit;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 10000;
+  padding: 8px 12px;
+  background: var(--accent);
+  color: #fff;
+}
+.skip-link:focus {
+  left: 8px;
+  top: 8px;
 }
 
 /* ── Home page hero ── */
@@ -457,7 +529,7 @@ p, span, div {
 
 .hero-eyebrow {
   color: var(--accent);
-  font-size: 0.75rem;
+  font-size: 0.75rem !important;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.15em;

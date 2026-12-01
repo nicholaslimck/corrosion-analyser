@@ -45,8 +45,8 @@ def callback_args(data, clicks=1, theme='dark', pressure_unit='bar'):
 class TestAnalyseCallback:
     def test_returns_eight_outputs_with_a_report(self):
         result = calculate_pipe_characteristics(*callback_args(pipe_data()))
-        assert len(result) == 8
-        fig_depth, fig_pipe, fig_defect, analysis, evaluation, error_open, error, report = result
+        assert len(result) == 9
+        fig_depth, fig_pipe, fig_defect, analysis, evaluation, error_open, error, report, last_run = result
 
         assert fig_depth is not None and fig_pipe is not None and fig_defect is not None
         assert analysis is not None and evaluation is not None
@@ -54,6 +54,10 @@ class TestAnalyseCallback:
         assert report is not None
         assert report['verdict']['acceptable'] is True
         assert report['results']['pressure_resistance_mpa'] == pytest.approx(17.172, abs=1e-3)
+        # A successful run snapshots its inputs so a later change can be flagged
+        # as stale rather than silently reusing the old verdict.
+        assert last_run is not None
+        assert last_run['outer_diameter'] == 812.8
 
     def test_reports_the_interaction_when_defects_combine(self):
         result = calculate_pipe_characteristics(*callback_args(pipe_data(**{
@@ -62,7 +66,7 @@ class TestAnalyseCallback:
             'Secondary Defect Depth': _input(0.30, 't'),
             'Secondary Defect Separation': _input(100, 'mm'),
         })))
-        report = result[-1]
+        report = result[7]
         assert report['defects'][-1]['combined'] is True
 
     def test_validation_error_surfaces_in_the_modal_and_no_report(self):
@@ -79,14 +83,14 @@ class TestAnalyseCallback:
 
 class TestDownloadCallbacks:
     def test_markdown_download(self):
-        report = calculate_pipe_characteristics(*callback_args(pipe_data()))[-1]
+        report = calculate_pipe_characteristics(*callback_args(pipe_data()))[7]
         payload = download_markdown(1, report)
         assert payload['filename'].startswith('corrosion-assessment-')
         assert payload['filename'].endswith('.md')
         assert '# Pipeline Corrosion Assessment' in payload['content']
 
     def test_json_download_is_valid_json(self):
-        report = calculate_pipe_characteristics(*callback_args(pipe_data()))[-1]
+        report = calculate_pipe_characteristics(*callback_args(pipe_data()))[7]
         payload = download_json(1, report)
         assert payload['filename'].endswith('.json')
         parsed = json.loads(payload['content'])
@@ -137,7 +141,7 @@ class TestUnitCallback:
 
 class TestCalculationTrace:
     def test_trace_lists_the_factors_with_their_clauses(self):
-        report = calculate_pipe_characteristics(*callback_args(pipe_data()))[-1]
+        report = calculate_pipe_characteristics(*callback_args(pipe_data()))[7]
         trace = build_calculation_trace(report, 'MPa')
 
         assert len(trace.children) == 2
@@ -155,7 +159,7 @@ class TestCalculationTrace:
             'Secondary Defect Width': _input(50, 'mm'),
             'Secondary Defect Depth': _input(0.30, 't'),
             'Secondary Defect Separation': _input(100, 'mm'),
-        })))[-1]
+        })))[7]
         rendered = str(build_calculation_trace(report, 'MPa'))
         assert 'Defect 1 (measured)' in rendered
         assert 'Defect 2 (measured)' in rendered

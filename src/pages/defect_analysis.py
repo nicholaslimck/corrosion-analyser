@@ -206,6 +206,7 @@ def layout():
             # The verdict leads. This is a pass/fail tool: the answer is the
             # first thing after the title, not the fourth thing after two
             # schematics that carry no decision.
+            html.Div(id='results-stale-banner', className='text-center small text-warning mb-2 no-print'),
             dbc.Row(
                 dbc.Col(html.Div(id='single_defect_table_evaluation'), xs=12, md=10),
                 justify='center'
@@ -252,6 +253,8 @@ def layout():
                 className='no-print'
             ),
             dcc.Store(id='report-store', storage_type='memory'),
+            dcc.Store(id='last-run-inputs', storage_type='memory'),
+            html.Div(id='sidebar-a11y-dummy', style={'display': 'none'}),
             dcc.Store(id='pressure-unit-previous', data='bar'),
             dcc.Store(id='depth-unit-previous', data='relative'),
             dcc.Download(id='download-markdown'),
@@ -299,6 +302,7 @@ def create_pipe(pipe_data: dict) -> models.Pipe:
     Output('single_defect_input_error_modal', 'is_open'),
     Output('single_defect_input_error_modal_body', 'children'),
     Output('report-store', 'data'),
+    Output('last-run-inputs', 'data'),
     Input('single_defect_table_analyse', 'n_clicks'),
     State('single_defect_select_safety_class', 'value'),
     State('single_defect_select_accuracy_type', 'value'),
@@ -402,6 +406,7 @@ def calculate_pipe_characteristics(
             pressure_unit,
             safety_class=pipe.factors.safety_class,
             design_factor=pipe.factors.gamma_m,
+            sample_data=(outer_diameter == 812.8 and wall_thickness == 19.1 and design_pressure == 150),
         )
         report = build_report(pipe)
         logger.info(f"Single-Defect Scenario loaded | Processing time: {time.time() - start_time:.2f}s")
@@ -412,13 +417,151 @@ def calculate_pipe_characteristics(
         # Clear the stored report. Leaving the previous assessment in place let the
         # export buttons hand out an older result's numbers after a failed run.
         report = None
+        # Replace the verdict card too: keeping the previous green "acceptable"
+        # card on screen after a failed run is the same stale-result bug as a
+        # stale trigger, just reached through the error path.
+        evaluation = dbc.Card([
+            dbc.CardHeader("Not assessed"),
+            dbc.CardBody("Fix the input error shown and press Analyse again."),
+        ], className="mt-3 mb-3")
     except Exception as e:
         logger.exception(f"Unexpected error: {e}")
         error_encountered = True
         error = "An unexpected error occurred. Please check your inputs and try again."
         report = None
+        evaluation = dbc.Card([
+            dbc.CardHeader("Not assessed"),
+            dbc.CardBody("An unexpected error occurred. Please check your inputs and try again."),
+        ], className="mt-3 mb-3")
 
-    return fig1, fig2, fig3, analysis, evaluation, error_encountered, error, report
+    # Snapshot the inputs that produced this result, so a later change to any
+    # of them can be flagged as stale without re-running the assessment.
+    last_run_inputs = None
+    if not error_encountered:
+        last_run_inputs = {
+            'safety_class': safety_class,
+            'sizing_accuracy_type': sizing_accuracy_type,
+            'outer_diameter': outer_diameter,
+            'wall_thickness': wall_thickness,
+            'smts': smts,
+            'defect_length': defect_length,
+            'defect_width': defect_width,
+            'defect_depth': defect_depth,
+            'defect_depth_unit': defect_depth_unit,
+            'defect_elevation': defect_elevation,
+            'design_pressure': design_pressure,
+            'design_temp': design_temp,
+            'incidental_ratio': incidental_ratio,
+            'accuracy': accuracy,
+            'confidence_level': confidence_level,
+            'seawater_density': seawater_density,
+            'containment_density': containment_density,
+            'elevation_reference': elevation_reference,
+            'axial_stress': axial_stress,
+            'bending_stress': bending_stress,
+            'combined_stress': combined_stress,
+            'sec_length': sec_length,
+            'sec_width': sec_width,
+            'sec_depth': sec_depth,
+            'sec_depth_unit': sec_depth_unit,
+            'sec_separation': sec_separation,
+            'start_date': start_date,
+            'end_date': end_date,
+            'theme': theme,
+            'pressure_unit': pressure_unit,
+        }
+
+    return (fig1, fig2, fig3, analysis, evaluation, error_encountered, error,
+            report, last_run_inputs)
+
+
+@callback(
+    Output('results-stale-banner', 'children'),
+    Input('single_defect_select_safety_class', 'value'),
+    Input('single_defect_select_accuracy_type', 'value'),
+    Input('input-outer-diameter', 'value'),
+    Input('input-wall-thickness', 'value'),
+    Input('input-smts', 'value'),
+    Input('input-defect-length', 'value'),
+    Input('input-defect-width', 'value'),
+    Input('input-defect-depth', 'value'),
+    Input('unit-defect-depth', 'children'),
+    Input('input-defect-elevation', 'value'),
+    Input('input-design-pressure', 'value'),
+    Input('input-design-temp', 'value'),
+    Input('input-incidental-ratio', 'value'),
+    Input('input-accuracy', 'value'),
+    Input('input-confidence-level', 'value'),
+    Input('input-seawater-density', 'value'),
+    Input('input-containment-density', 'value'),
+    Input('input-elevation-reference', 'value'),
+    Input('input-axial-stress', 'value'),
+    Input('input-bending-stress', 'value'),
+    Input('input-combined-stress', 'value'),
+    Input('input-sec-length', 'value'),
+    Input('input-sec-width', 'value'),
+    Input('input-sec-depth', 'value'),
+    Input('unit-sec-defect-depth', 'children'),
+    Input('input-sec-separation', 'value'),
+    Input('single_defect_date_range', 'start_date'),
+    Input('single_defect_date_range', 'end_date'),
+    Input('theme-store', 'data'),
+    Input('pressure-unit', 'value'),
+    Input('last-run-inputs', 'data'),
+    prevent_initial_call=True,
+)
+def mark_results_stale(
+        safety_class, sizing_accuracy_type, outer_diameter, wall_thickness, smts,
+        defect_length, defect_width, defect_depth, defect_depth_unit,
+        defect_elevation, design_pressure, design_temp, incidental_ratio,
+        accuracy, confidence_level, seawater_density, containment_density,
+        elevation_reference, axial_stress, bending_stress, combined_stress,
+        sec_length, sec_width, sec_depth, sec_depth_unit, sec_separation,
+        start_date, end_date, theme, pressure_unit, last_run):
+    """Flag the verdict as stale once any input drifts from the last run.
+
+    The assessment is only authoritative for the inputs it was computed from.
+    A changed field with an unchanged green card is the failure mode this guards
+    against, so the banner appears on the first keystroke after a run rather
+    than after the user presses Analyse and sees nothing move.
+    """
+    if not last_run:
+        return ''
+    current = {
+        'safety_class': safety_class,
+        'sizing_accuracy_type': sizing_accuracy_type,
+        'outer_diameter': outer_diameter,
+        'wall_thickness': wall_thickness,
+        'smts': smts,
+        'defect_length': defect_length,
+        'defect_width': defect_width,
+        'defect_depth': defect_depth,
+        'defect_depth_unit': defect_depth_unit,
+        'defect_elevation': defect_elevation,
+        'design_pressure': design_pressure,
+        'design_temp': design_temp,
+        'incidental_ratio': incidental_ratio,
+        'accuracy': accuracy,
+        'confidence_level': confidence_level,
+        'seawater_density': seawater_density,
+        'containment_density': containment_density,
+        'elevation_reference': elevation_reference,
+        'axial_stress': axial_stress,
+        'bending_stress': bending_stress,
+        'combined_stress': combined_stress,
+        'sec_length': sec_length,
+        'sec_width': sec_width,
+        'sec_depth': sec_depth,
+        'sec_depth_unit': sec_depth_unit,
+        'sec_separation': sec_separation,
+        'start_date': start_date,
+        'end_date': end_date,
+        'theme': theme,
+        'pressure_unit': pressure_unit,
+    }
+    if current == last_run:
+        return ''
+    return 'Inputs changed since the last run — press Analyse to refresh.'
 
 
 def _trace_table(rows):
@@ -652,7 +795,7 @@ def close_error_modal(n_clicks):
 
 
 @callback(
-    Output("input_sidebar", "is_open"),
+    Output("input_sidebar", "is_open", allow_duplicate=True),
     Input("input_sidebar_toggle", "n_clicks"),
     State("input_sidebar", "is_open"),
     prevent_initial_call=True,
@@ -661,3 +804,43 @@ def toggle_input_sidebar(n, is_open):
     if n:
         return not is_open
     return is_open
+
+
+# The docked input panel is not modal, but Bootstrap's Offcanvas component
+# announces aria-modal="true" (and role="dialog") when it opens. Override those
+# attributes so assistive tech does not treat the results as inert.
+dash.get_app().clientside_callback(
+    """
+    function(isOpen) {
+        var panel = document.getElementById('input_sidebar');
+        if (panel) {
+            panel.setAttribute('role', 'region');
+            panel.setAttribute('aria-modal', 'false');
+            if (!panel.getAttribute('aria-labelledby') && !panel.getAttribute('aria-label')) {
+                panel.setAttribute('aria-label', 'Input parameters');
+            }
+        }
+        return window.dash_clientside.no_update;
+    }
+    """,
+    Output('sidebar-a11y-dummy', 'children'),
+    Input('input_sidebar', 'is_open'),
+)
+
+
+# On a phone the drawer covers the whole viewport on load. Close it there so the
+# first screen is the assessment, not the input form; the toggle reopens it.
+dash.get_app().clientside_callback(
+    """
+    function() {
+        if (window.innerWidth < 768) {
+            return false;
+        }
+        return window.dash_clientside.no_update;
+    }
+    """,
+    Output('input_sidebar', 'is_open'),
+    Input('theme-store', 'modified_timestamp'),
+    prevent_initial_call=False,
+    allow_duplicate=True,
+)
