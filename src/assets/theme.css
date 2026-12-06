@@ -126,11 +126,11 @@ body {
 
 /* Content links inherited a Bootstrap green that never switched themes: the
    About page rendered #18bc9c on white at 2.41:1 in light mode. */
-a:not(.nav-link):not(.navbar-brand):not(.btn):not(.modebar-btn) {
+a:not(.nav-link):not(.navbar-brand):not(.btn):not(.modebar-btn):not(.skip-link) {
   color: var(--accent) !important;
 }
 
-a:not(.nav-link):not(.navbar-brand):not(.btn):not(.modebar-btn):hover {
+a:not(.nav-link):not(.navbar-brand):not(.btn):not(.modebar-btn):not(.skip-link):hover {
   text-decoration: underline;
 }
 
@@ -182,8 +182,8 @@ a:not(.nav-link):not(.navbar-brand):not(.btn):not(.modebar-btn):hover {
    The offcanvas is rendered as a body-level sibling of the app container, so
    it can never be a grid column of the page. Dock it instead: offset the app
    by the panel width at wide viewports and let the panel own the left rail.
-   Below 1200px it stays an overlay drawer, closed until the user opens it. */
-@media (min-width: 1200px) {
+   Below 992px it stays an overlay drawer, closed until the user opens it. */
+@media (min-width: 992px) {
   body:has(#input_sidebar) #react-entry-point {
     margin-left: 420px;
   }
@@ -200,7 +200,7 @@ a:not(.nav-link):not(.navbar-brand):not(.btn):not(.modebar-btn):hover {
   }
 }
 
-@media (max-width: 1199.98px) {
+@media (max-width: 991.98px) {
   /* In flow above the page title instead of floating over it. */
   #input_sidebar_toggle {
     position: static !important;
@@ -508,16 +508,16 @@ p, span, div {
   color: inherit;
 }
 
-.skip-link {
+body a.skip-link {
   position: absolute;
   left: -9999px;
   top: 0;
   z-index: 10000;
   padding: 8px 12px;
   background: var(--accent);
-  color: #fff;
+  color: #fff !important;
 }
-.skip-link:focus {
+body a.skip-link:focus {
   left: 8px;
   top: 8px;
 }
