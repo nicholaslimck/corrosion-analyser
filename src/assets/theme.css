@@ -500,8 +500,9 @@ h1, h2, h3, h4, h5, h6 {
   color: var(--text-primary) !important;
 }
 
-h1 { font-size: 1.75rem; }
-h5 { font-size: 2rem; font-weight: 600; }
+h1 { font-size: 1.75rem !important; }
+h2 { font-size: 2rem !important; font-weight: 600; }
+h5 { font-size: 1.25rem !important; }
 
 p, span, div {
   color: inherit;
