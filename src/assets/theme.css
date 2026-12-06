@@ -1,4 +1,59 @@
-/* ── Color custom properties ── */
+/* ── Beat Bootswatch's cascade ──
+   html.Link(#theme-stylesheet) is injected in the body and loads AFTER the
+   assets stylesheet, so Bootswatch's own component rules (which reference
+   --bs-* and are themselves !important) win over anything theme.css sets on
+   :root. Declaring these overrides with !important on the same variables
+   makes Bootswatch's own rules consume the themed values instead of fighting
+   them: .text-muted, .table, .accordion-button, .card and the navbar all
+   follow the token layer again. */
+:root {
+  --bs-body-color: var(--text-primary) !important;
+  --bs-body-bg: var(--bg-base) !important;
+  --bs-secondary-color: var(--text-muted) !important;
+  --bs-secondary-bg: var(--bg-surface) !important;
+  --bs-tertiary-color: var(--text-secondary) !important;
+  --bs-tertiary-bg: var(--bg-surface) !important;
+  --bs-emphasis-color: var(--text-strong) !important;
+  --bs-border-color: var(--border) !important;
+  --bs-table-color: var(--text-primary) !important;
+  --bs-table-bg: transparent !important;
+  --bs-table-striped-bg: var(--bg-surface) !important;
+  --bs-card-color: var(--text-primary) !important;
+  --bs-card-bg: var(--bg-surface) !important;
+  --bs-accordion-btn-color: var(--text-secondary) !important;
+  --bs-accordion-active-color: var(--accent) !important;
+  --bs-accordion-bg: var(--bg-surface) !important;
+  --bs-accordion-border-color: var(--border) !important;
+  --bs-link-color: var(--accent) !important;
+  --bs-link-hover-color: var(--accent) !important;
+  --bs-nav-link-color: var(--text-secondary) !important;
+  --bs-navbar-color: var(--text-primary) !important;
+}
+
+[data-theme="light"] {
+  --bs-body-color: var(--text-primary) !important;
+  --bs-body-bg: var(--bg-base) !important;
+  --bs-secondary-color: var(--text-muted) !important;
+  --bs-secondary-bg: var(--bg-surface) !important;
+  --bs-tertiary-color: var(--text-secondary) !important;
+  --bs-tertiary-bg: var(--bg-surface) !important;
+  --bs-emphasis-color: var(--text-strong) !important;
+  --bs-border-color: var(--border) !important;
+  --bs-table-color: var(--text-primary) !important;
+  --bs-table-bg: transparent !important;
+  --bs-table-striped-bg: var(--bg-surface) !important;
+  --bs-card-color: var(--text-primary) !important;
+  --bs-card-bg: var(--bg-surface) !important;
+  --bs-accordion-btn-color: var(--text-secondary) !important;
+  --bs-accordion-active-color: var(--accent) !important;
+  --bs-accordion-bg: var(--bg-surface) !important;
+  --bs-accordion-border-color: var(--border) !important;
+  --bs-link-color: var(--accent) !important;
+  --bs-link-hover-color: var(--accent) !important;
+  --bs-nav-link-color: var(--text-secondary) !important;
+  --bs-navbar-color: var(--text-primary) !important;
+}
+
 :root {
   --bg-base: #0f172a;
   --bg-surface: #1e293b;
@@ -6,7 +61,7 @@
   --text-primary: #f1f5f9;
   --text-secondary: #94a3b8;
   --text-muted: #64748b;
-  --unit-text: #cbd5e1;
+  --text-strong: #cbd5e1;
   --accent: #38bdf8;
   --pass: #4ade80;
   --fail: #ef4444;
@@ -27,7 +82,7 @@
   --text-primary: #0f172a;
   --text-secondary: #475569;
   --text-muted: #64748b;
-  --unit-text: #475569;
+  --text-strong: #475569;
   --accent: #0369a1;
   --pass: #15803d;
   --fail: #b91c1c;
@@ -67,6 +122,16 @@ body {
 
 .nav-link.active {
   border-bottom: 2px solid var(--accent);
+}
+
+/* Content links inherited a Bootstrap green that never switched themes: the
+   About page rendered #18bc9c on white at 2.41:1 in light mode. */
+a:not(.nav-link):not(.navbar-brand):not(.btn):not(.modebar-btn) {
+  color: var(--accent) !important;
+}
+
+a:not(.nav-link):not(.navbar-brand):not(.btn):not(.modebar-btn):hover {
+  text-decoration: underline;
 }
 
 .navbar-theme-toggle {
@@ -179,7 +244,7 @@ body {
 .accordion-button {
   background-color: var(--bg-surface) !important;
   color: var(--text-secondary) !important;
-  font-size: 0.75rem;
+  font-size: 0.75rem !important;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -228,7 +293,7 @@ body {
 .input-group-text {
   background-color: var(--border) !important;
   border-color: var(--border) !important;
-  color: var(--unit-text) !important;
+  color: var(--text-strong) !important;
   font-size: 0.75rem;
   min-width: 2.5rem;
   justify-content: center;
@@ -276,7 +341,7 @@ body {
 .card-header {
   background-color: var(--border) !important;
   border-bottom-color: var(--border) !important;
-  color: var(--text-secondary) !important;
+  color: var(--text-strong) !important;
   font-size: 0.7rem;
   font-weight: 600;
   text-transform: uppercase;
@@ -342,25 +407,36 @@ body {
   margin-bottom: 0.25rem;
 }
 
-.verdict-utilisation {
-  background-color: var(--border) !important;
+.capacity-bar {
+  max-width: 520px;
+  margin: 0 auto;
 }
 
-.verdict-card.alert-success .progress-bar {
-  background-color: var(--pass) !important;
-  color: #0f172a !important;
-  font-weight: 600;
+.capacity-track {
+  height: 14px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background-color: var(--bg-base);
+  overflow: hidden;
 }
 
-/* Light mode's pass colour is a dark green, so the bar label must invert. */
-[data-theme="light"] .verdict-card.alert-success .progress-bar {
-  color: #ffffff !important;
+.capacity-fill {
+  height: 100%;
+  background-color: var(--accent);
+  transition: width 0.2s ease-in-out;
 }
 
-.verdict-card.alert-danger .progress-bar {
-  background-color: #b91c1c !important;
-  color: #ffffff !important;
-  font-weight: 600;
+.verdict-card.alert-danger .capacity-fill {
+  background-color: var(--fail);
+}
+
+.capacity-scale {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 4px;
+  font-size: 0.75rem;
+  color: var(--text-secondary) !important;
 }
 
 .verdict-actions {
@@ -392,7 +468,7 @@ body {
   box-shadow: none;
 }
 
-a:focus-visible:not(.nav-link),
+a:focus-visible,
 .btn:focus-visible,
 .form-control:focus-visible,
 .form-select:focus-visible {
@@ -416,7 +492,7 @@ a:focus-visible:not(.nav-link),
 }
 
 /* ── Text utilities ── */
-.text-muted {
+body .text-muted {
   color: var(--text-muted) !important;
 }
 
@@ -424,8 +500,25 @@ h1, h2, h3, h4, h5, h6 {
   color: var(--text-primary) !important;
 }
 
+h1 { font-size: 1.75rem; }
+h5 { font-size: 2rem; font-weight: 600; }
+
 p, span, div {
   color: inherit;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 10000;
+  padding: 8px 12px;
+  background: var(--accent);
+  color: #fff;
+}
+.skip-link:focus {
+  left: 8px;
+  top: 8px;
 }
 
 /* ── Home page hero ── */
@@ -436,7 +529,7 @@ p, span, div {
 
 .hero-eyebrow {
   color: var(--accent);
-  font-size: 0.75rem;
+  font-size: 0.75rem !important;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.15em;
@@ -482,7 +575,7 @@ p, span, div {
 }
 
 .feature-desc {
-  color: var(--text-muted);
+  color: var(--text-secondary);
   font-size: 0.8rem;
   line-height: 1.5;
   margin: 0;
@@ -529,6 +622,13 @@ img[src*="#threeQuarterWidth"] {
 /* ── Print / save as PDF ─────────────────────────────────────────────────────
    A printed assessment is a document: drop the chrome, keep the content, and
    stop cards and graphs from being split across pages. */
+
+/* ── Print-only record ──
+   The inputs live in a fixed offcanvas, which print hides, so the paper record
+   is rendered separately and revealed only on paper. */
+.print-only {
+  display: none;
+}
 
 @media print {
   @page {
@@ -588,6 +688,60 @@ img[src*="#threeQuarterWidth"] {
   .container-fluid {
     padding: 0 !important;
     max-width: 100% !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .print-header,
+  .print-section {
+    break-inside: avoid;
+  }
+
+  .print-title {
+    font-size: 16pt;
+    margin: 0 0 4px;
+  }
+
+  .print-meta {
+    font-size: 9pt;
+    color: #444444 !important;
+    margin-bottom: 12px;
+  }
+
+  .print-section-title {
+    font-size: 11pt;
+    margin: 16px 0 6px;
+  }
+
+  .print-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 9.5pt;
+    margin-bottom: 10px;
+  }
+
+  .print-table th,
+  .print-table td {
+    border: 1px solid #bbbbbb !important;
+    padding: 4px 7px;
+    text-align: left;
+    color: #111111 !important;
+  }
+
+  .print-table th[scope="row"] {
+    width: 42%;
+    font-weight: 600;
+  }
+
+  /* Print the result tables, not just their headers and chevrons. */
+  .accordion-collapse {
+    display: block !important;
+  }
+
+  .accordion-button::after {
+    display: none !important;
   }
 
   .card,
