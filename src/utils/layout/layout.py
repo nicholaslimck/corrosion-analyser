@@ -5,10 +5,25 @@ from src.utils.units import format_pressure
 from src.utils.report import STANDARD
 
 
+def build_not_run_card() -> dbc.Card:
+    """The state before anyone has asked for an assessment.
+
+    Showing a finished verdict on first paint makes the tool look like it has
+    already answered a question the user has not asked - and in a compliance
+    artefact that verdict is exportable.
+    """
+    return dbc.Card([
+        dbc.CardHeader('Not yet assessed'),
+        dbc.CardBody([
+            html.P('Sample inputs are loaded. Press Analyse to run the assessment.',
+                   className='mb-0'),
+        ]),
+    ], className='mb-3')
+
+
 def build_evaluation_alert(effective_pressure: float, pressure_resistance: float,
                            unit: str = 'bar', *, safety_class: str | None = None,
-                           design_factor: float | None = None,
-                           sample_data: bool = False) -> dbc.Alert:
+                           design_factor: float | None = None) -> dbc.Alert:
     """The verdict as a decision object, not a sentence.
 
     Carries the utilisation against capacity, the margin in the selected unit,
@@ -26,16 +41,10 @@ def build_evaluation_alert(effective_pressure: float, pressure_resistance: float
     def meta(text: str) -> html.P:
         return html.P(text, className='verdict-meta mb-1')
 
-    children = []
-    if sample_data:
-        children.append(html.P(
-            'Sample data — 812.8 × 19.1 mm · press Analyse to assess your own pipe.',
-            className='verdict-sample small text-muted mb-2',
-        ))
-    children.append(html.Div([
+    children = [html.Div([
         html.Span('✔' if is_acceptable else '✖', className='verdict-icon me-2'),
         html.H2(f"Corrosion is {status}.", className='mb-0'),
-    ], className='verdict-headline d-flex align-items-center justify-content-center'))
+    ], className='verdict-headline d-flex align-items-center justify-content-center')]
     children.append(html.P(f"Effective Pressure {format_pressure(effective_pressure, unit)} "
                            f"{comparison} "
                            f"Pressure Resistance {format_pressure(pressure_resistance, unit)}.",

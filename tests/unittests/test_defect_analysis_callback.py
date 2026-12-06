@@ -39,6 +39,7 @@ def callback_args(data, clicks=1, theme='dark', pressure_unit='bar'):
         value('First Date'), value('Second Date'),
         theme,
         pressure_unit,
+        None,   # previous report store: empty on a first run
     )
 
 

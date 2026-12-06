@@ -14,6 +14,7 @@ from src.utils.graphing.theme import GRAPH_CONFIG
 from src.utils.assessment import build_pipe
 from src.utils.report import build_report, filename, render_markdown
 from src.utils.layout import center_align_style, build_evaluation_alert, build_result_items
+from src.utils.layout import build_not_run_card
 from src.utils.layout import build_print_summary
 from src.utils.units import format_pressure, from_bar, to_bar
 
@@ -208,7 +209,7 @@ def layout():
             # schematics that carry no decision.
             html.Div(id='results-stale-banner', className='text-center small text-warning mb-2 no-print'),
             dbc.Row(
-                dbc.Col(html.Div(id='single_defect_table_evaluation'), xs=12, md=10),
+                dbc.Col(html.Div(build_not_run_card(), id='single_defect_table_evaluation'), xs=12, md=10),
                 justify='center'
             ),
             dbc.Row(
@@ -239,12 +240,12 @@ def layout():
                 dbc.Col(
                     html.Div([
                         dbc.Button('Print / Save as PDF', id='print-button', color='secondary',
-                                   outline=True, size='sm', className='me-2',
+                                   outline=True, size='sm', className='me-2', disabled=True,
                                    title='Print the assessment, or save it as a PDF'),
                         dbc.Button('Download Markdown', id='download-markdown-button', color='secondary',
-                                   outline=True, size='sm', className='me-2'),
+                                   outline=True, size='sm', className='me-2', disabled=True),
                         dbc.Button('Download JSON', id='download-json-button', color='secondary',
-                                   outline=True, size='sm'),
+                                   outline=True, size='sm', disabled=True),
                         html.Div(id='print-trigger', style={'display': 'none'}),
                     ], className='text-center mt-2'),
                     xs=12, md=10
@@ -334,6 +335,7 @@ def create_pipe(pipe_data: dict) -> models.Pipe:
     State('single_defect_date_range', 'end_date'),
     Input('theme-store', 'data'),
     Input('pressure-unit', 'value'),
+    State('report-store', 'data'),
 )
 def calculate_pipe_characteristics(
         n_clicks,
@@ -348,7 +350,15 @@ def calculate_pipe_characteristics(
         sec_length, sec_width, sec_depth, sec_depth_unit, sec_separation,
         start_date, end_date,
         theme, pressure_unit,
+        previous_report,
 ):
+    # Nothing is assessed until the user asks. A theme or unit change before the
+    # first run used to publish a finished verdict for inputs nobody submitted;
+    # after a run, those inputs are still the ones on screen, so re-rendering is
+    # correct and this guard no longer applies.
+    if n_clicks is None and not previous_report:
+        return (no_update,) * 9
+
     start_time = time.time()
 
     pipe_data = {
@@ -406,7 +416,6 @@ def calculate_pipe_characteristics(
             pressure_unit,
             safety_class=pipe.factors.safety_class,
             design_factor=pipe.factors.gamma_m,
-            sample_data=(outer_diameter == 812.8 and wall_thickness == 19.1 and design_pressure == 150),
         )
         report = build_report(pipe)
         logger.info(f"Single-Defect Scenario loaded | Processing time: {time.time() - start_time:.2f}s")
@@ -680,12 +689,13 @@ def convert_design_pressure(unit, previous_unit, design_pressure):
 @callback(
     Output('download-markdown-button', 'disabled'),
     Output('download-json-button', 'disabled'),
+    Output('print-button', 'disabled'),
     Input('report-store', 'data'),
 )
 def toggle_export_buttons(report):
     """Export only means something while there is a current assessment to export."""
     disabled = report is None
-    return disabled, disabled
+    return disabled, disabled, disabled
 
 
 @callback(
@@ -833,7 +843,7 @@ dash.get_app().clientside_callback(
 dash.get_app().clientside_callback(
     """
     function() {
-        if (window.innerWidth < 768) {
+        if (window.innerWidth < 992) {
             return false;
         }
         return window.dash_clientside.no_update;
